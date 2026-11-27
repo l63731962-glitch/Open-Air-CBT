@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Exam | OPEN AIR CBT{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ asset('vendor/katex/katex.min.css') }}">
+<link rel="stylesheet" href="{{ asset('css/exam.css') }}">
+<link rel="stylesheet" href="{{ asset('css/results.css') }}">
+{% endblock %}
+{% block presence %}exam{% endblock %}
+
+{% block body %}
+{# Nothing here is specific to a student. exam.js loads the saved exam from this device (so it works offline). #}
+<div id="app"><p class="exam-loading muted">Loading your exam…</p></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ asset('vendor/katex/katex.min.js') }}"></script>
+<script src="{{ asset('vendor/confetti.js') }}"></script>
+<script src="{{ asset('js/calculator.js') }}"></script>
+<script src="{{ asset('js/results.js') }}"></script>
+<script src="{{ asset('js/exam.js') }}"></script>
+{% endblock %}
