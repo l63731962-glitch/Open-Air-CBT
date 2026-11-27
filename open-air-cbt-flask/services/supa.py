@@ -22,17 +22,18 @@ TIMEOUT = 15                    # seconds
 
 
 def _base():
-    return env("SUPABASE_URL").rstrip("/")
+    return env("SUPABASE_URL").strip().rstrip("/")
 
 
 def _headers(key, extra=None):
-    """Every request needs the key in an 'apikey' header. Old-style keys (they start with 'eyJ') also go in 'Authorization'."""
+    key = (key or "").strip()
     headers = {"apikey": key}
     if key.startswith("eyJ"):
         headers["Authorization"] = "Bearer " + key
     if extra:
         headers.update(extra)
     return headers
+
 
 
 def _service_key():
@@ -139,9 +140,10 @@ def create_login_code(email):
     """Ask Supabase for a 6-digit code for this email. Returns the code, or None if it failed."""
     response = _send("POST", "/auth/v1/admin/generate_link", _service_key(),
                      json_body={"type": "magiclink", "email": email})
-    if response.status_code >= 400:
-        raise SupabaseError(f"generate_link failed ({response.status_code}): {response.text[:300]}")
+       if not response.text.strip():
+        raise SupabaseError(f"Empty response from Supabase ({response.status_code}) at {response.url}")
     data = response.json()
+
     code = data.get("email_otp") or (data.get("properties") or {}).get("email_otp")
     return code
 
