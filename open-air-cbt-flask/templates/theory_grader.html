@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}WAEC Theory Grader | OPEN AIR CBT{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ asset('vendor/katex/katex.min.css') }}">
+<link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
+<link rel="stylesheet" href="{{ asset('css/features.css') }}">
+{% endblock %}
+
+{% block body %}
+{# theory.js draws the form (subject, question, typed answer or notebook photo) and the marked result. #}
+<main class="container container-md theory-page" id="app">
+  <p class="muted">Loading…</p>
+  <noscript><p class="alert alert-warn mt-4">Please turn on JavaScript to use the theory grader.</p></noscript>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ asset('vendor/katex/katex.min.js') }}"></script>
+<script src="{{ asset('js/theory.js') }}"></script>
+{% endblock %}
