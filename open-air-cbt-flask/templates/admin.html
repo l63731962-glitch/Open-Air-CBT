@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Owner dashboard | TOKLAK CBT{% endblock %}
+{# Tell search engines to ignore this page. (The server also returns a 404 to everyone except the owner.) #}
+{% block robots %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+{% block presence %}admin{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ asset('css/admin.css') }}">{% endblock %}
+
+{% block body %}
+{# static/js/admin.js fills this box with the whole dashboard once the numbers arrive #}
+<main id="app" class="container container-lg admin">
+  <p class="admin-loading">Loading the owner dashboard…</p>
+</main>
+{% endblock %}
+
+{% block scripts %}<script src="{{ asset('js/admin.js') }}"></script>{% endblock %}
