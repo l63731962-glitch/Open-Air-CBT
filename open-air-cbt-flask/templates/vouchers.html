@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Voucher sheet | OPEN AIR CBT</title>
+  <style>
+    @font-face { font-family: "Inter"; font-weight: 100 900; src: url("/static/fonts/inter-latin-wght-normal.woff2") format("woff2"); }
+    @font-face { font-family: "Plus Jakarta Sans"; font-weight: 200 800; src: url("/static/fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2"); }
+    :root { --green: #059669; --ink: #0f172a; --muted: #475569; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #e2e8f0; color: var(--ink); font-family: "Inter", system-ui, "Segoe UI", sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+    .toolbar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: .75rem 1rem; background: #fff; border-bottom: 1px solid #cbd5e1; }
+    .toolbar p { margin: 0; flex: 1; min-width: 14rem; font-size: .9rem; color: var(--muted); }
+    .toolbar b { color: var(--ink); }
+    .toolbar button, .toolbar a { border: 0; border-radius: .75rem; padding: .6rem 1rem; font: 600 .9rem "Inter", sans-serif; cursor: pointer; text-decoration: none; }
+    .toolbar button { background: var(--green); color: #fff; }
+    .toolbar a { background: #f1f5f9; color: var(--ink); }
+
+    .sheet { width: 210mm; max-width: 100%; margin: 1rem auto; padding: 8mm; display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; background: #fff; }
+    .empty { margin: 3rem auto; max-width: 28rem; text-align: center; color: var(--muted); }
+
+    /* One voucher: a green stub on the left, the key on the right, and a dashed "cut here" border all round. */
+    .voucher { position: relative; display: grid; grid-template-columns: 22mm 1fr; min-height: 47mm; border: 1.5px dashed #64748b; border-radius: 3mm; overflow: hidden; break-inside: avoid; page-break-inside: avoid; }
+    .stub { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5mm; padding: 3mm 1mm; background: var(--green); color: #fff; text-align: center; border-right: 1.5px dashed #fff; }
+    .mark { display: grid; place-items: center; width: 9mm; height: 9mm; border-radius: 2.5mm; background: #fff; color: var(--green); font: 800 5.5mm "Plus Jakarta Sans", sans-serif; }
+    .stub span { font: 700 2.7mm/1.25 "Plus Jakarta Sans", sans-serif; letter-spacing: .02em; }
+    .main { display: flex; flex-direction: column; gap: 1.6mm; padding: 3mm 3.5mm; }
+    .value { margin: 0; font: 800 6.5mm/1 "Plus Jakarta Sans", sans-serif; color: var(--green); }
+    .tagline { margin: 0; font-size: 2.6mm; color: var(--muted); }
+    .scratch { margin-top: .5mm; padding: 2mm 2.5mm; border-radius: 2mm; background: repeating-linear-gradient(135deg, #e2e8f0 0 2mm, #f1f5f9 2mm 4mm); border: 1px solid #cbd5e1; }
+    .scratch small { display: block; font-size: 2.2mm; color: var(--muted); }
+    .code { display: block; margin-top: .6mm; font: 700 4.1mm/1.1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .06em; color: var(--ink); }
+    .note { margin: 0; font-size: 2.4mm; color: var(--muted); }
+    .how { margin: auto 0 0; font-size: 2.3mm; line-height: 1.35; color: var(--muted); }
+    .how b { color: var(--ink); overflow-wrap: anywhere; }
+
+    @page { size: A4; margin: 8mm; }
+    @media print {
+      body { background: #fff; }
+      .toolbar { display: none; }
+      .sheet { width: auto; margin: 0; padding: 0; gap: 4mm; }
+    }
+    @media (max-width: 640px) { .sheet { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <p><b>{{ vouchers|length }}</b> voucher{{ "" if vouchers|length == 1 else "s" }} ready. Print on A4 and cut along the dashed lines. Each key works once.</p>
+    <a href="/admin">Back to dashboard</a>
+    <button type="button" onclick="window.print()">Print vouchers</button>
+  </div>
+
+  {% if vouchers %}
+  <main class="sheet">
+    {% for v in vouchers %}
+    <article class="voucher">
+      <div class="stub"><div class="mark">O</div><span>OPEN AIR CBT</span></div>
+      <div class="main">
+        <p class="value">{{ price|naira }}</p>
+        <p class="tagline">One-time activation. Pay once, use forever.</p>
+        <div class="scratch"><small>Activation key</small><b class="code">{{ v.code }}</b></div>
+        {% if v.note %}<p class="note">{{ v.note }}</p>{% endif %}
+        <p class="how">Go to <b>{{ app_domain }}/billing</b>, sign in with your email, and type this key.</p>
+      </div>
+    </article>
+    {% endfor %}
+  </main>
+  {% else %}
+  <p class="empty">No unused keys to print. Make keys on the owner dashboard, then choose Export printable voucher sheet.</p>
+  {% endif %}
+</body>
+</html>

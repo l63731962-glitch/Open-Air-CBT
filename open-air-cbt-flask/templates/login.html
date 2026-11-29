@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_macros.html" import theme_button %}
+{% block title %}Sign in | OPEN AIR CBT{% endblock %}
+{% block presence %}none{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ asset('css/pages.css') }}">{% endblock %}
+
+{% block body %}
+<main class="page-center">
+  <div class="page-corner">{{ theme_button() }}</div>
+
+  <div class="glass auth-card fade-up" id="auth" data-next="{{ next_url }}">
+    <div class="brand">
+      <div class="brand-mark big">O</div>
+      <span class="brand-name">OPEN AIR CBT</span>
+    </div>
+
+    <h1 class="h1 auth-title" id="title">Sign in to practise</h1>
+    <p class="muted small mt-2" id="subtitle">No password. We email you a 6-digit code.</p>
+
+    <!-- Step 1: email -->
+    <form id="email-form" class="stack mt-6" style="gap:1rem" novalidate>
+      <label class="label">Email address
+        <span class="input-icon">
+          <svg class="icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          <input class="input" id="email" type="email" required autofocus autocomplete="email" inputmode="email" placeholder="you@gmail.com">
+        </span>
+      </label>
+      <button class="btn btn-accent btn-block" id="send-btn" type="submit" disabled>Send my code</button>
+    </form>
+
+    <!-- Step 2: the 6-digit code -->
+    <div id="code-step" class="stack mt-6 hidden" style="gap:1rem">
+      <input class="input code-input" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="6-digit code" placeholder="••••••">
+      <button class="btn btn-accent btn-block" id="verify-btn" type="button" disabled>Sign in</button>
+      <div class="row between small">
+        <button type="button" class="link-btn" id="change-email">Use a different email</button>
+        <button type="button" class="link-btn strong" id="resend-btn">Resend code</button>
+      </div>
+    </div>
+
+    <p class="alert alert-error mt-4 hidden" id="error" role="alert"></p>
+
+    <ul class="auth-perks small muted">
+      <li>Free demo: {{ free_per_subject }} questions in every subject</li>
+      <li>{{ price_line }}</li>
+    </ul>
+  </div>
+</main>
+{% endblock %}
+
+{% block scripts %}<script src="{{ asset('js/login.js') }}"></script>{% endblock %}

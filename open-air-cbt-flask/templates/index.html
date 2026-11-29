@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block head %}<link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">{% endblock %}
+
+{% block body %}
+{# This page has no student-specific HTML (it is saved for offline use). dashboard.js fills in everything. #}
+<main class="container container-lg" id="app">
+  <header class="dash-header">
+    <a href="/" class="brand"><div class="brand-mark">O</div><span class="brand-name">OPEN AIR CBT</span></a>
+  </header>
+  <p class="muted mt-8">Loading…</p>
+  <noscript><p class="alert alert-warn mt-4">Please turn on JavaScript to use OPEN AIR CBT.</p></noscript>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ asset('js/offline.js') }}"></script>
+<script src="{{ asset('js/dashboard.js') }}"></script>
+{% endblock %}
