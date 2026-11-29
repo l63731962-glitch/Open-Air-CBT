@@ -1,0 +1,71 @@
+/* =====================================================================
+   Owner dashboard (/admin). Uses the shared look from style.css.
+   ===================================================================== */
+.admin { padding-bottom: 5rem; }
+.pt-6 { padding-top: 1.5rem; }
+.admin-loading { min-height: 70vh; display: grid; place-items: center; text-align: center; color: var(--muted-2); }
+.card-pad { padding: 1.5rem; }
+
+/* ---------- live users + tiles ---------- */
+.live-row { display: grid; gap: 1rem; margin-top: 1.5rem; }
+@media (min-width: 1024px) { .live-row { grid-template-columns: 1.2fr 1fr 1fr; } }
+.live-label { display: flex; align-items: center; gap: .5rem; font-size: .875rem; font-weight: 600; color: var(--muted); }
+.live-dot { position: relative; display: inline-flex; width: .75rem; height: .75rem; }
+.live-dot-ping { position: absolute; inset: 0; border-radius: 999px; background: #10b981; opacity: .7; animation: ping 1s cubic-bezier(0, 0, .2, 1) infinite; }
+.live-dot-core { position: relative; display: inline-flex; width: .75rem; height: .75rem; border-radius: 999px; background: var(--green); }
+.live-count { margin-top: .5rem; font-family: var(--font-display); font-weight: 800; font-size: 4.5rem; line-height: 1; }
+.live-unit { margin-top: .25rem; font-size: 1.125rem; font-weight: 600; }
+.stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .75rem; align-content: start; }
+@media (min-width: 1024px) { .stat-grid { grid-template-columns: 1fr; } }
+.stat-name { font-size: .875rem; color: var(--muted-2); }
+.stat-num { font-family: var(--font-display); font-weight: 800; font-size: 1.875rem; line-height: 1.2; }
+
+/* ---------- gauges, warnings, costs ---------- */
+.pill-lg { font-size: .875rem; padding: .25rem .75rem; }
+.gauge-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-top: 1rem; }
+@media (min-width: 640px)  { .gauge-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .gauge-grid { grid-template-columns: repeat(4, 1fr); } }
+.meter-split { display: grid; gap: 1rem; }
+@media (min-width: 1024px) { .meter-split { grid-template-columns: 1.2fr 1fr; } }
+.alert-row { display: flex; gap: .75rem; border-left: 4px solid var(--muted-2); border-radius: 1rem; padding: .75rem; background: rgba(255, 255, 255, .6); }
+html.dark .alert-row { background: rgba(30, 41, 59, .5); }
+.alert-title { font-size: .875rem; font-weight: 700; }
+.alert-text { font-size: .875rem; color: var(--muted); }
+.pay-table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.pay-table th { padding-bottom: .5rem; text-align: left; font-size: .75rem; font-weight: 400; color: var(--muted-2); }
+.pay-table td { padding: .5rem .5rem .5rem 0; border-top: 1px solid var(--border); vertical-align: top; }
+.pay-table tr.total td { border-top: 2px solid var(--muted-2); font-weight: 700; }
+.tag-change { font-weight: 700; color: #b45309; }
+html.dark .tag-change { color: #fbbf24; }
+.rate-label { display: block; margin-top: 1rem; font-size: .75rem; color: var(--muted-2); }
+.rate-input { margin-left: .25rem; width: 6rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface-2); color: var(--text); padding: .25rem .5rem; }
+
+/* ---------- what-if calculator ---------- */
+.sim { padding: 1.5rem; }
+.sim-grid { display: grid; gap: 1.5rem; }
+@media (min-width: 1024px) { .sim-grid { grid-template-columns: 1fr 1.4fr; } }
+.slider-label { display: block; font-size: .875rem; font-weight: 600; }
+.slider-value { color: #047857; }
+html.dark .slider-value { color: #34d399; }
+.slider { width: 100%; margin-top: .5rem; accent-color: #059669; }
+.sim-summary { border-radius: 1rem; background: var(--surface-2); padding: .75rem; font-size: .75rem; color: var(--muted); }
+.sim-bar { display: flex; align-items: center; gap: .75rem; font-size: .875rem; }
+.sim-bar-name { width: 11rem; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sim-bar-pct { width: 7rem; flex-shrink: 0; text-align: right; font-size: .75rem; font-variant-numeric: tabular-nums; }
+.tag-upgrade { margin-left: .375rem; border-radius: 999px; background: #fee2e2; color: #991b1b; padding: .125rem .375rem; font-weight: 700; }
+.sim-tiles { display: grid; gap: .75rem; }
+@media (min-width: 640px) { .sim-tiles { grid-template-columns: repeat(3, 1fr); } }
+.sim-tile { border-radius: 1rem; background: var(--surface-2); padding: 1rem; }
+.tile-title { font-size: .75rem; color: var(--muted-2); }
+
+/* ---------- activation keys ---------- */
+.key-make { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem; }
+.key-make .label { margin: 0; }
+.key-make .input { margin-top: .25rem; }
+#key-count { width: 8rem; }
+.text-bad { color: #dc2626; }
+.new-keys { border: 1px dashed var(--accent); border-radius: 1rem; padding: 1rem; background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.new-keys li { padding: .125rem 0; letter-spacing: .04em; }
+.key-item { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .625rem 0; }
+
+.admin-footnote { margin-top: 2rem; font-size: .75rem; color: var(--muted-2); }
