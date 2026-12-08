@@ -33,14 +33,19 @@ def env(name, default=""):
     return value if value else default
 
 
+def admin_emails():
+    """The owners' emails. ADMIN_EMAIL can hold several, separated by commas. Only these accounts can open /admin."""
+    raw = env("ADMIN_EMAIL", "anyanwumichael1800@gmail.com")
+    return [e.strip().lower() for e in raw.split(",") if e.strip()]
+
+
 def admin_email():
-    """The owner's email. Only this account can open /admin."""
-    return env("ADMIN_EMAIL", "anyanwumichael1800@gmail.com").lower()
+    """The main owner's email (the first one in ADMIN_EMAIL). The daily report email goes here."""
+    return admin_emails()[0]
 
 
 def is_admin_email(email):
-    return bool(email) and email.strip().lower() == admin_email()
-
+    return bool(email) and email.strip().lower() in admin_emails()
 
 def supabase_configured():
     """True when all three Supabase keys are set."""
