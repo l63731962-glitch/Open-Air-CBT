@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% from "_macros.html" import theme_button, icon %}
+{% block title %}Activate TOKLAK CBT | One-time payment{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ asset('css/pages.css') }}">{% endblock %}
+
+{% block body %}
+<main class="container container-sm" id="billing" data-activated="{{ 1 if a.isActivated else 0 }}">
+  <header class="row between">
+    <a href="/" class="btn btn-ghost">{{ icon("arrow-left", 16) }} Dashboard</a>
+    {{ theme_button() }}
+  </header>
+
+  <h1 class="h1 mt-8" style="font-size:2.25rem">Activate TOKLAK CBT</h1>
+  <p class="muted mt-2">{{ price_line }}</p>
+
+  <!-- Where the student stands right now -->
+  <section class="glass row mt-6 p-5" style="gap:1rem">
+    <div class="status-badge" style="background:{{ '#059669' if a.isActivated else '#64748b' }}">{{ icon("crown", 24) }}</div>
+    <div>
+      {% if a.isAdmin %}
+        <p class="h3">Owner account: everything is always unlocked</p>
+      {% elif a.isActivated %}
+        <p class="h3">You're activated for life</p>
+        <p class="small muted">{% if a.activatedAt %}Activated on {{ a.activatedAt|fdate }}. {% endif %}No monthly fees, ever. It also works offline on this device.</p>
+      {% else %}
+        <p class="h3">You're on the free demo</p>
+        <p class="small muted">{{ free_per_subject }} free questions in every subject. Activate to unlock everything.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- The offer -->
+  <section class="glass mt-6 p-6">
+    <p class="display extrabold price-big">{{ price|naira }}<span class="price-small"> one-time</span></p>
+    <p class="semibold mt-2">{{ price_line }}</p>
+    <ul class="feature-list mt-5">
+      {% for text in [
+        "Full 4-subject JAMB mock: 180 questions in 2 hours, scored out of 400",
+        "Unlimited WAEC practice and topic drills with up to 60 questions",
+        "Explain Answer with common-mistake tips on every question",
+        "Smart drill on your weakest topics and retry-your-mistakes",
+        "Activation is saved on your device, so you can practise 100% offline forever",
+        "No monthly fees, ever. Pay once and it is yours."
+      ] %}
+      <li>{{ icon("check", 13) }}<span>{{ text }}</span></li>
+      {% endfor %}
+    </ul>
+
+    {% if not a.isActivated %}
+      <div class="mt-6">
+        <button class="btn btn-accent btn-block" id="pay-btn" type="button">{{ icon("shield-check", 18) }} Pay {{ price|naira }} with Paystack</button>
+        <p class="alert alert-error mt-3 hidden" id="pay-error" role="alert"></p>
+        <p class="xs faint center mt-3">Card, Bank Transfer or USSD. You are charged once. Your account is activated for life as soon as Paystack confirms it.</p>
+      </div>
+    {% else %}
+      <div class="mt-6"><a href="/" class="btn btn-accent btn-block">Back to practising</a></div>
+    {% endif %}
+  </section>
+
+  <!-- TOKLAK Pro: the optional monthly pass on top of the lifetime activation -->
+  <section class="glass mt-6 p-6 pro-offer" id="pro">
+    <p class="pro-badge">{{ icon("sparkles", 14) }} TOKLAK Pro</p>
+    <p class="display extrabold price-big mt-2">{{ pro_price|naira }}<span class="price-small"> for {{ pro_days }} days</span></p>
+    <p class="semibold mt-2">Turn practice into your admission score.</p>
+    <ul class="feature-list mt-5">
+      {% for text in [
+        "Your score target: choose your course and university and see the score you need",
+        "Predicted JAMB score after every mock, with your progress week by week",
+        "A daily plan that closes the gap between your score and your target",
+        "Improve or next month is free: do 3 full mocks a week for 4 weeks; if your predicted score does not go up, your next month is free",
+        "A weekly email report to your parent or guardian",
+        "Saturday National Mock: the same paper for every Pro student, a national ranking, and monthly prizes for the Top 3",
+        "No daily limits on the AI tutor and the theory grader"
+      ] %}
+      <li>{{ icon("check", 13) }}<span>{{ text }}</span></li>
+      {% endfor %}
+    </ul>
+    {% if a.isPro and not a.isAdmin %}
+      <p class="alert alert-ok mt-5">Pro is on until <b>{{ pro_until_text }}</b>. Paying again adds {{ pro_days }} more days.</p>
+    {% elif a.isAdmin %}
+      <p class="alert alert-ok mt-5">Owner account: Pro is always on.</p>
+    {% endif %}
+    {% if a.isActivated and not a.isAdmin %}
+      <div class="mt-5">
+        <a href="/pro" class="btn btn-ghost btn-block mb-2">{{ icon("sparkles", 16) }} Open TOKLAK Pro</a>
+        <button class="btn btn-accent btn-block pro-btn" id="pro-btn" type="button">{{ icon("shield-check", 18) }} {{ 'Add' if a.isPro else 'Get' }} {{ pro_days }} days of Pro for {{ pro_price|naira }}</button>
+        <p class="alert alert-error mt-3 hidden" id="pro-error" role="alert"></p>
+        <p class="xs faint center mt-3">Card, Bank Transfer or USSD. Charged once for {{ pro_days }} days; it does not renew by itself. Your lifetime activation is not affected.</p>
+      </div>
+    {% elif not a.isActivated %}
+      <p class="small muted mt-5">Pro is an extra on top of your activation. Activate first, then add Pro.</p>
+    {% endif %}
+  </section>
+
+  <!-- Keys: for students who paid an agent or by direct bank transfer -->
+  {% if not a.isAdmin %}
+  <section class="glass mt-6 p-6">
+    <h2 class="h3">Have a key?</h2>
+    <p class="small muted mt-1">If you paid an agent or sent a bank transfer directly, type the key you were given.
+      An activation key looks like <span class="mono">OAC-XXXX-XXXX-XXXX</span>; a Pro key looks like <span class="mono">PRO-XXXX-XXXX-XXXX</span>.</p>
+    <form id="key-form" class="key-row mt-4" novalidate>
+      <input class="input key-input mono" id="key-input" placeholder="OAC-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Activation or Pro key">
+      <button class="btn btn-accent" id="key-btn" type="submit" disabled>Use key</button>
+    </form>
+    <p class="alert alert-error mt-3 hidden" id="key-error" role="alert"></p>
+  </section>
+  {% endif %}
+
+  {% if payments %}
+  <section class="glass mt-6 p-6">
+    <h2 class="h2" style="font-size:1.25rem">Payment history</h2>
+    <ul class="divide small mt-3">
+      {% for p in payments %}
+      <li class="row between" style="padding:.65rem 0"><span>{{ p.paid_at|fdate }} {% if p.purpose == "pro" %}<span class="pill pill-slate xs">Pro</span>{% endif %}<span class="mono xs faint" style="margin-left:.5rem">{{ p.reference }}</span></span><b>{{ (p.amount_kobo / 100)|naira }}</b></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</main>
+{% endblock %}
+
+{% block scripts %}<script src="{{ asset('js/billing.js') }}"></script>{% endblock %}

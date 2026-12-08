@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}TOKLAK Pro | Your score target{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ asset('css/pro.css') }}">{% endblock %}
+
+{% block body %}
+{# static/js/pro.js fills this page: score target, predicted score, daily plan, guarantee, Saturday National Mock and parent report. #}
+<main class="container container-lg" id="app">
+  <p class="muted mt-8">Loading TOKLAK Pro…</p>
+</main>
+{% endblock %}
+
+{% block scripts %}<script src="{{ asset('js/pro.js') }}"></script>{% endblock %}

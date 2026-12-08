@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Payment | TOKLAK CBT{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ asset('css/pages.css') }}">{% endblock %}
+
+{% block body %}
+<main class="page-center" id="callback" data-tone="{{ tone }}">
+  <div class="glass center fade-up" style="width:100%;max-width:28rem;padding:2rem">
+    {% if tone == "ok" and is_pro %}
+      <span style="color:#7c3aed">{{ icon("check-circle", 56) }}</span>
+      <h1 class="h1 mt-4" style="font-size:1.875rem">TOKLAK Pro is on!</h1>
+      <p class="muted mt-3">Thank you! Set your score target and follow today's plan. A receipt is on its way to your email.</p>
+    {% elif tone == "ok" %}
+      <span style="color:#059669">{{ icon("check-circle", 56) }}</span>
+      <h1 class="h1 mt-4" style="font-size:1.875rem">You're activated!</h1>
+      <p class="muted mt-3">Thank you! Your account is now activated for life: no monthly fees, and it works offline on this device. A receipt is on its way to your email.</p>
+    {% elif tone == "wait" %}
+      <span style="color:#f59e0b">{{ icon("clock", 56) }}</span>
+      <h1 class="h1 mt-4" style="font-size:1.875rem">Payment pending</h1>
+      <p class="muted mt-3">{{ message }} If your bank has already debited you, your account activates automatically within a few minutes. You do not need to pay again.</p>
+    {% else %}
+      <span style="color:#dc2626">{{ icon("x-circle", 56) }}</span>
+      <h1 class="h1 mt-4" style="font-size:1.875rem">Payment not completed</h1>
+      <p class="muted mt-3">{{ message }}</p>
+    {% endif %}
+    <div class="stack mt-6" style="gap:.5rem">
+      {% if tone == "ok" and is_pro %}<a href="/pro" class="btn btn-accent">Open TOKLAK Pro</a>{% endif %}
+      <a href="/" class="btn {{ 'btn-ghost' if (tone == 'ok' and is_pro) else 'btn-accent' }}">Back to practising</a>
+      {% if tone == "wait" %}<a href="" class="btn btn-ghost" onclick="location.reload();return false">Check again</a>{% endif %}
+      {% if tone == "fail" %}<a href="/billing{{ '#pro' if is_pro else '' }}" class="btn btn-ghost">Try again</a>{% endif %}
+    </div>
+    {% if ref %}<p class="mono xs faint mt-5">Reference: {{ ref }}</p>{% endif %}
+  </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Payment confirmed: save the signed licence on this device so the app works offline forever.
+  if (document.getElementById("callback").dataset.tone === "ok") window.addEventListener("load", function () { OA.loadMe(); });
+</script>
+{% endblock %}
