@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}TOKLAK Pro (owner) | TOKLAK CBT{% endblock %}
+{% block robots %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+{% block presence %}admin{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ asset('css/admin.css') }}"><link rel="stylesheet" href="{{ asset('css/pro.css') }}">{% endblock %}
+
+{% block body %}
+{# static/js/admin_pro.js fills this box. The server returns a 404 to everyone except the owners. #}
+<main id="app" class="container container-lg admin">
+  <p class="admin-loading">Loading…</p>
+</main>
+{% endblock %}
+
+{% block scripts %}<script src="{{ asset('js/admin_pro.js') }}"></script>{% endblock %}
