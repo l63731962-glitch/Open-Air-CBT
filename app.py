@@ -204,6 +204,12 @@ def results_page():
     return render_template("results.html")
 
 
+@app.get("/my-results")
+def my_results_page():
+    """Every past test (this phone + other devices), with filters. Tap one to reopen it."""
+    return render_template("history.html")
+
+
 @app.get("/battle")
 def battle_page():
     return render_template("battle.html")
@@ -528,17 +534,66 @@ def after_results(a, new_rows, names):
             app.logger.error("[leaderboard] could not save score: %s", error)
 
 
+RESULT_FIELDS = "id,mode,exam_type,finished_at,duration_used,percent,total,max,subjects,topics"
+
+
+def result_summary(r, with_topics=False):
+    """One saved result as the browser sees it. The server keeps scores per subject and per topic, not the questions themselves."""
+    out = {"id": r["id"], "mode": r["mode"], "examType": r["exam_type"], "finishedAt": to_ms(parse_iso(r["finished_at"])),
+           "percent": float(r["percent"] or 0), "total": r["total"], "max": r["max"], "durationUsed": r.get("duration_used") or 0,
+           "subjects": r.get("subjects") or []}
+    if with_topics:
+        out["topics"] = r.get("topics") or {}
+    return out
+
+
 @app.get("/api/results")
 def list_results():
-    """Recent history for the dashboard on a new device (summaries only)."""
+    """The student's past tests from every device (summaries: score, subjects, date). ?limit= up to 200, newest first."""
     a = auth.get_auth()
     if not a:
         return api_error(401, "Please sign in.", "auth")
     if demo_mode():
         return jsonify(results=[])
-    rows = supa.select("exam_results", "id,mode,exam_type,finished_at,percent,total,max", [("user_id", "eq." + a["id"])], order="finished_at.desc", limit=30)
-    return jsonify(results=[{"id": r["id"], "mode": r["mode"], "examType": r["exam_type"], "finishedAt": to_ms(parse_iso(r["finished_at"])),
-                             "percent": float(r["percent"]), "total": r["total"], "max": r["max"]} for r in rows])
+    try:
+        limit = min(max(int(request.args.get("limit", 30)), 1), 200)
+    except ValueError:
+        limit = 30
+    rows = supa.select("exam_results", RESULT_FIELDS, [("user_id", "eq." + a["id"])], order="finished_at.desc", limit=limit)
+    return jsonify(results=[result_summary(r) for r in rows])
+
+
+@app.get("/api/results/<result_id>")
+def one_result(result_id):
+    """One past test (for a test taken on another phone: score, subjects and topics; the full question review stays on that phone)."""
+    a = auth.get_auth()
+    if not a:
+        return api_error(401, "Please sign in.", "auth")
+    if not UUID_PATTERN.match(result_id) or demo_mode():
+        return api_error(404, "Result not found.")
+    row = supa.select_one("exam_results", RESULT_FIELDS, [("id", "eq." + result_id), ("user_id", "eq." + a["id"])])
+    if not row:
+        return api_error(404, "Result not found.")
+    return jsonify(result_summary(row, with_topics=True))
+
+
+@app.get("/api/admin/student-results")
+def admin_student_results():
+    """Owner support tool: a student's saved results by email (for "I took a test and never saw my score")."""
+    denied = owner_only()
+    if denied:
+        return denied
+    email = str(request.args.get("email") or "").strip().lower()
+    if "@" not in email:
+        return api_error(400, "Type the student's email address.")
+    if demo_mode():
+        return jsonify(found=False, results=[])
+    student = supa.select_one("profiles", "id,email,is_activated,pro_until,created_at,last_seen_at", [("email", "eq." + email)])
+    if not student:
+        return jsonify(found=False, results=[])
+    rows = supa.select("exam_results", RESULT_FIELDS, [("user_id", "eq." + student["id"])], order="finished_at.desc", limit=100)
+    return jsonify(found=True, email=student["email"], isActivated=bool(student.get("is_activated")), isPro=pro.active(student.get("pro_until")),
+                   joined=student.get("created_at"), lastSeen=student.get("last_seen_at"), results=[result_summary(r, with_topics=True) for r in rows])
 
 
 _last_profile_touch = {}

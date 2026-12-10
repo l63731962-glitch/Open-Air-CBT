@@ -113,6 +113,7 @@
       <div class="row wrap gap-2">
         ${state.online ? "" : `<span class="offline-pill">${OA.icon("WifiOff", 14)} Offline</span>`}
         ${plan}
+        ${me ? `<a href="/my-results" class="btn btn-ghost btn-sm" title="Every test you have finished">${OA.icon("History", 16)} My results</a>` : ""}
         ${me && me.isAdmin ? `<a href="/admin" class="btn btn-ghost btn-icon" aria-label="Owner dashboard" title="Owner dashboard">${OA.icon("ShieldCheck", 18)}</a>` : ""}
         ${OA.themeButton()}
         ${me ? `<button type="button" class="btn btn-ghost btn-icon" data-action="logout" aria-label="Sign out" title="Sign out ${OA.esc(me.email)}">${OA.icon("LogOut", 18)}</button>` : ""}
@@ -151,7 +152,7 @@
         ${OA.ring({ value: readiness, size: 84, stroke: 9, color: readiness >= 60 ? JAMB : WAEC, inner: `<span class="display extrabold" style="font-size:1.125rem">${readiness}</span>` })}
         <div><p class="h3" style="font-size:1rem">Readiness score</p><p class="small muted">${all.length ? "Average of your last 5 tests" : "Appears after your first test"}</p></div></div>
       <div class="glass stat-card stat-wide">
-        <div class="grow"><p class="h3" style="font-size:1rem">Recent performance</p>
+        <div class="grow"><div class="row between"><p class="h3" style="font-size:1rem">Recent performance</p>${all.length ? `<a href="/my-results" class="small semibold" style="color:var(--accent,#2563eb)">See all</a>` : ""}</div>
         <div class="row between mt-1" style="align-items:flex-end">${OA.sparkline({ data: recent, color: accentNow() })}
         ${all[0] ? `<span class="display extrabold" style="font-size:1.5rem">${Math.round(all[0].percent)}%</span>` : ""}</div></div></div>
     </section>`;

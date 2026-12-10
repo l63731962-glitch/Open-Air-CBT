@@ -377,3 +377,18 @@ The owners always count as Pro.
 - **How much NECO ALOC has depends on ALOC.** After deploying, try a few subjects and years yourself. If a subject has few NECO questions, ALOC is the place to ask.
 - NECO results get an estimated grade on the same A1–F9 scale as WAEC.
 
+---
+
+## 16. My results (every past test) and finding a student's score
+
+- **Students:** `/my-results` (the "My results" button at the top of the dashboard, and "See all" on Recent performance) lists every finished test,
+  newest first, grouped by month: date and time, exam (JAMB, WAEC, NECO, National Mock), subjects with right/total, score (out of 400 for JAMB,
+  percent and grade for WAEC/NECO), and the best JAMB score. Filter by exam and by subject.
+  - Tests taken **on this phone** (the last 60) open the full review again: every question, the student's answer, the correct answer, and the AI tutor.
+  - Tests from **another phone or browser** come from the server and open a summary: score, subjects, weakest topics. (The server keeps scores,
+    not the questions, to keep your database small; the full review stays on the phone where the test was taken.)
+- **Owner:** `/admin/pro` > **Find a student's results**: type the student's email to see every test that reached the server, with date, score and subjects.
+  Use it when a student says "I took a test but never saw my score".
+- A test only reaches the server after the student is online once after finishing it. If the owner lookup shows nothing, the test is still on
+  the student's phone: they should open TOKLAK CBT on that same phone and browser with the internet on, then open My results.
+

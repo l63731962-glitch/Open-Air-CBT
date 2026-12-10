@@ -1,7 +1,7 @@
 // TOKLAK CBT service worker: keeps the app shell usable offline.
 // Pages: network first, cached copy when offline. /static files: cache first. /api and account pages: never cached.
-const CACHE = "toklak-cbt-v9";
-const SHELL = ["/", "/exam", "/results"];
+const CACHE = "toklak-cbt-v10";
+const SHELL = ["/", "/exam", "/results", "/my-results"];
 const NEVER = ["/api/", "/admin", "/billing", "/login", "/logout", "/pro", "/parent"];
 
 async function precache() {

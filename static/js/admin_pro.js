@@ -2,7 +2,31 @@
 (function () {
   "use strict";
   const app = document.getElementById("app");
-  let data = null, msg = "";
+  let data = null, msg = "", lookup = null, lookupEmail = "";
+
+  function lookupHtml() {
+    let body = "";
+    if (lookup && lookup.loading) body = `<p class="small muted mt-3">Searching…</p>`;
+    else if (lookup && lookup.error) body = `<p class="small mt-3" style="color:#dc2626">${OA.esc(lookup.error)}</p>`;
+    else if (lookup && !lookup.found) body = `<p class="small mt-3">No account with that email. Check the spelling.</p>`;
+    else if (lookup) {
+      const rows = lookup.results.map((r) => {
+        const jamb = r.mode === "jamb" || r.mode === "national";
+        const name = r.mode === "national" ? "National Mock" : jamb ? "JAMB mock" : r.mode === "topic" ? "Topic drill (" + OA.examName(r.examType) + ")" : OA.examName(r.examType) + " practice";
+        const subs = (r.subjects || []).map((x) => `${OA.subjectLabel(x.subject)} ${x.correct}/${x.total}`).join(", ");
+        return `<li style="padding:.6rem 0;border-bottom:1px solid var(--track)"><div class="row between gap-2"><b>${OA.esc(name)}</b>
+          <b class="mono">${jamb ? r.total + "/400" : Math.round(r.percent) + "% (" + (r.subjects || []).reduce((a, x) => a + (x.correct || 0), 0) + "/" + (r.subjects || []).reduce((a, x) => a + (x.total || 0), 0) + ")"}</b></div>
+          <div class="xs faint">${new Date(r.finishedAt).toLocaleString("en-NG", { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })} · ${OA.formatTime(r.durationUsed || 0)}</div>
+          ${subs ? `<div class="small muted">${OA.esc(subs)}</div>` : ""}</li>`;
+      }).join("");
+      body = `<p class="small mt-3"><b>${OA.esc(lookup.email)}</b> · ${lookup.isActivated ? "Activated" : "Free demo"}${lookup.isPro ? " · Pro" : ""} · ${lookup.results.length} saved test${lookup.results.length === 1 ? "" : "s"}</p>
+        ${rows ? `<ul style="list-style:none;padding:0;margin:.5rem 0 0">${rows}</ul>` : `<p class="small muted mt-2">No tests have reached the server yet. If the student finished a test with no internet, it is still on their phone: ask them to open TOKLAK CBT on that phone with the internet on, then open My results.</p>`}`;
+    }
+    return `<section class="glass pro-card mt-4"><h2 class="h3">${OA.icon("History", 18)} Find a student's results</h2>
+      <p class="small muted mt-1">For "I took a test but never saw my score". Shows every test that reached the server, newest first.</p>
+      <form id="lookup-form" class="row wrap gap-2 mt-3"><input class="input grow" id="lookup-email" type="email" placeholder="student@gmail.com" value="${OA.esc(lookupEmail)}" required>
+        <button class="btn btn-accent" type="submit">Find</button></form>${body}</section>`;
+  }
 
   function winnersHtml(w, title) {
     if (!w || !w.top.length) return `<p class="small muted mt-2">${OA.esc(title)} (${OA.esc(w ? w.month : "")}): no National Mock scores.</p>`;
@@ -37,7 +61,8 @@
         </form>${msg ? `<p class="small mt-2" role="status">${OA.esc(msg)}</p>` : ""}${courses}</section>
       <section class="glass pro-card mt-4"><h2 class="h3">${OA.icon("Trophy", 18)} Saturday National Mock prizes</h2>
         <p class="small muted mt-1">Best Saturday score of each Pro student in the month (a faster time wins a tie). You send the prizes yourself; contact the winners by email.</p>
-        ${winnersHtml(data.winners[0], "This month so far")}${winnersHtml(data.winners[1], "Last month (final)")}</section>`;
+        ${winnersHtml(data.winners[0], "This month so far")}${winnersHtml(data.winners[1], "Last month (final)")}</section>
+      ${lookupHtml()}`;
   }
 
   async function load() {
@@ -47,6 +72,14 @@
   }
 
   app.addEventListener("submit", async (e) => {
+    if (e.target.id === "lookup-form") {
+      e.preventDefault();
+      lookupEmail = OA.$("#lookup-email").value.trim();
+      lookup = { loading: true }; draw();
+      const res = await OA.api("/api/admin/student-results?email=" + encodeURIComponent(lookupEmail)).catch(() => null);
+      lookup = !res ? { error: "Network problem. Try again." } : !res.ok ? { error: res.data.error || "Could not search." } : res.data;
+      draw(); return;
+    }
     if (e.target.id !== "course-form") return;
     e.preventDefault();
     const res = await OA.api("/api/admin/courses", { body: { university: OA.$("#c-uni").value, course: OA.$("#c-course").value, cutoff: Number(OA.$("#c-cut").value), note: OA.$("#c-note").value } });

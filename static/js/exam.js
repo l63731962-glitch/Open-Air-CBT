@@ -183,7 +183,7 @@
     const result = OA.gradeSession(Object.assign({}, s, { remaining: left }));      // marked on the device
     if (s.official) { result.total = s.official.score; result.percent = (s.official.score / result.max) * 100; }   // the server's official mark
     const all = (await OA.db.get("results")) || [];
-    await OA.db.set("results", [result].concat(all).slice(0, 30));
+    await OA.db.set("results", [result].concat(all).slice(0, 60));        // the last 60 tests stay on the phone with every question
     await OA.db.del("session");
     // Show the results on this page. Going to a new page might need the network, and the student may be offline.
     history.replaceState(null, "", "/results?id=" + encodeURIComponent(result.id));

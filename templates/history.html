@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}My results | TOKLAK CBT{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ asset('css/history.css') }}">{% endblock %}
+
+{% block body %}
+{# static/js/history.js lists every past test: the ones on this phone (full review) and the ones from other devices (from the server). #}
+<main class="container container-lg" id="app"><p class="muted mt-8">Loading your results…</p></main>
+{% endblock %}
+
+{% block scripts %}<script src="{{ asset('js/history.js') }}"></script>{% endblock %}

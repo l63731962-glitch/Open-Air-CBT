@@ -8,10 +8,43 @@
 (function () {
   "use strict";
 
+  /* A test taken on another phone: the server has the score, subjects and topics (not the questions). */
+  async function renderSummary(root, id) {
+    root.innerHTML = `<main class="results-empty"><div><p class="muted">Loading this result…</p></div></main>`;
+    let res = null;
+    try { res = await OA.api("/api/results/" + encodeURIComponent(id)); } catch { res = null; }
+    if (!res || !res.ok) {
+      root.innerHTML = `<main class="results-empty"><div><p class="display bold" style="font-size:1.5rem">${res ? "Result not found" : "You are offline"}</p>
+        <p class="muted mt-2">${res ? "This test is not saved on this phone or on your account." : "Connect to the internet to open a test taken on another device."}</p>
+        <a href="/my-results" class="btn btn-accent mt-4">My results</a></div></main>`;
+      return;
+    }
+    const r = res.data, jamb = r.mode === "jamb" || r.mode === "national";
+    const accent = OA.examColor(r.examType);
+    root.style.setProperty("--accent", accent);
+    const name = r.mode === "national" ? "Saturday National Mock" : jamb ? "JAMB UTME mock" : r.mode === "topic" ? `Topic drill (${OA.examName(r.examType)})` : r.examType === "neco" ? "NECO practice" : "WAEC practice";
+    const subs = (r.subjects || []).map((x) => `<li class="row between" style="padding:.55rem 0;border-bottom:1px solid var(--track)">
+      <span>${OA.esc(OA.subjectLabel(x.subject))}</span><b>${x.correct}/${x.total} · ${Math.round(x.score)}${jamb ? "/100" : "%"}</b></li>`).join("");
+    const topics = Object.entries(r.topics || {}).map(([k, v]) => { const [s, t] = k.split("::"); return { s, t, c: v.correct, n: v.total, pct: v.total ? (v.correct / v.total) * 100 : 0 }; })
+      .filter((x) => x.t && x.t !== "General").sort((a, b) => a.pct - b.pct).slice(0, 8);
+    const when = new Date(r.finishedAt);
+    root.innerHTML = `<main class="container container-lg" style="padding-bottom:4rem">
+      <header class="row between wrap gap-2 pt-6"><a href="/my-results" class="btn btn-ghost">${OA.icon("ArrowLeft", 16)} My results</a>${OA.themeButton()}</header>
+      <section class="glass mt-6" style="padding:1.5rem"><p class="small muted">${OA.esc(name)} · ${when.toLocaleDateString("en-NG", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
+        <p class="display extrabold mt-2" style="font-size:3rem;color:${accent}">${jamb ? r.total + "/400" : Math.round(r.percent) + "%"}</p>
+        <p class="muted">${jamb ? Math.round(r.percent) + "%" : (r.subjects || []).reduce((a, x) => a + (x.correct || 0), 0) + " of " + (r.subjects || []).reduce((a, x) => a + (x.total || 0), 0) + " correct"}${!jamb && (r.examType === "waec" || r.examType === "neco") ? ` · Estimated grade <b>${OA.waecGrade(r.percent)}</b>` : ""} · Time used ${OA.formatTime(r.durationUsed || 0)}</p>
+        <ul class="mt-4" style="list-style:none;padding:0;margin:1rem 0 0">${subs}</ul></section>
+      ${topics.length ? `<section class="glass mt-4" style="padding:1.5rem"><p class="h3">Topics, weakest first</p><ul style="list-style:none;padding:0;margin:.75rem 0 0">${topics.map((x) =>
+        `<li class="row between" style="padding:.45rem 0"><span>${OA.esc(x.t)} <span class="xs faint">${OA.esc(x.s)}</span></span><b>${x.c}/${x.n}</b></li>`).join("")}</ul></section>` : ""}
+      <p class="small muted mt-4">${OA.icon("Smartphone", 14)} This test was taken on another phone or browser. Its question-by-question review is kept there; open TOKLAK CBT on that device to see every question again.</p>
+    </main>`;
+  }
+
   OA.renderResults = async function (root, id) {
     const all = (await OA.db.get("results")) || [];
-    const r = all.find((x) => x.id === id) || all[0] || null;
+    const r = id ? all.find((x) => x.id === id) || null : all[0] || null;   // never show a different test than the one asked for
     window.scrollTo(0, 0);
+    if (!r && id) return renderSummary(root, id);
 
     if (!r) {
       root.innerHTML = `<main class="results-empty"><div><p class="display bold" style="font-size:1.5rem">No results yet</p>
@@ -38,7 +71,8 @@
     const headline = r.percent >= 70 ? "Excellent work." : r.percent >= 50 ? "Solid effort. Keep going." : "Good start. Review and retry.";
     const top = `
       <header class="row between">
-        <a href="/" class="btn btn-ghost">${OA.icon("ArrowLeft", 16)} Dashboard</a>
+        ${new URLSearchParams(window.location.search).get("from") === "history" ? `<a href="/my-results" class="btn btn-ghost">${OA.icon("ArrowLeft", 16)} My results</a>` : `<a href="/" class="btn btn-ghost">${OA.icon("ArrowLeft", 16)} Dashboard</a>`}
+        <a href="/my-results" class="btn btn-ghost">${OA.icon("History", 16)} All results</a>
         <div class="row gap-2">
           <span class="row gap-1 xs muted" id="sync-note">${r.synced ? OA.icon("Cloud", 16) + " Synced" : OA.icon("CloudOff", 16) + " Saved on device, will sync when online"}</span>
           ${OA.themeButton()}
